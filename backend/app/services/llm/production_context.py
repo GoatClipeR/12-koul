@@ -41,6 +41,38 @@ def compact_context(context):
     return result
 
 
+LEAN_NOTE = 'Exact id from MENU_CONTEXT.items (id column); the server rejects any other id.'
+
+
+def lean_messages(messages):
+    """Drop context the model never needs, to save provider tokens per turn.
+
+    Two removals, both still enforced elsewhere:
+    - the 3D `asset` path of each menu item (frontend rendering only);
+    - the item_id enum in ACTION_SCHEMA, which repeats every id already listed in
+      MENU_CONTEXT; validate_response still rejects unknown ids server-side.
+    Prompt text, history, meal state, policy and every other menu field are unchanged.
+    """
+    result = deepcopy(messages)
+    prefix, raw = result[0]['content'].rsplit('\n', 1)
+    context = json.loads(raw)
+    items = context['MENU_CONTEXT']['items']
+    if isinstance(items, dict) and 'asset' in items['columns']:
+        index = items['columns'].index('asset')
+        items['columns'].pop(index)
+        for row in items['rows']:
+            if len(row) > index:
+                row.pop(index)
+    elif isinstance(items, list):
+        for item in items:
+            item.pop('asset', None)
+    item_id = context['ACTION_SCHEMA'].get('$defs', {}).get('item_id')
+    if isinstance(item_id, dict) and 'enum' in item_id:
+        context['ACTION_SCHEMA']['$defs']['item_id'] = {'type': 'string', 'description': LEAN_NOTE}
+    result[0]['content'] = prefix + '\n' + json.dumps(context, ensure_ascii=False, separators=(',', ':'))
+    return result
+
+
 def compact_messages(messages):
     """Keep the exact prompt prefix, every history turn and the user message."""
     result = deepcopy(messages)

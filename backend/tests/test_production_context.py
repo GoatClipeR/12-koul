@@ -28,7 +28,7 @@ class ProductionContextTests(unittest.TestCase):
         self.assertEqual(original, before)
         self.assertEqual(compact[1:], original[1:])
         prefix, raw = compact[0]['content'].rsplit('\n', 1)
-        self.assertEqual(prefix, (PROMPT_DIR/'prompt_v3.txt').read_text())
+        self.assertEqual(prefix, (PROMPT_DIR/'prompt_v3.txt').read_text(encoding='utf-8'))
         decoded = json.loads(raw)
         table = decoded['MENU_CONTEXT']['items']
         decoded['MENU_CONTEXT']['items'] = [dict(zip(table['columns'],row)) for row in table['rows']]

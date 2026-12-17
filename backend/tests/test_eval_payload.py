@@ -30,7 +30,7 @@ class EvaluationPayloadTests(unittest.TestCase):
                 args=(version,self.menu,case['initial_state'],case['input'],case['history'])
                 before=build_messages(*args,policy=policy)
                 after=build_eval_messages(*args,policy=policy)
-                prompt=(PROMPT_DIR/('prompt_'+version+'.txt')).read_text()
+                prompt=(PROMPT_DIR/('prompt_'+version+'.txt')).read_text(encoding='utf-8')
                 self.assertTrue(after[0]['content'].startswith(prompt+'\n'))
                 self.assertEqual(before[1:],after[1:])
                 context=json.loads(after[0]['content'][len(prompt)+1:]);contexts.append(context)

@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useTexture } from '@react-three/drei'
 import { RepeatWrapping, SphereGeometry, SRGBColorSpace } from 'three'
 export function Bread({top,wholeWheat}:{top?:boolean;wholeWheat:boolean}){
- const source=useTexture(`${import.meta.env.BASE_URL}images/bread-crust.png`)
+ const source=useTexture(`${import.meta.env.BASE_URL}images/bread-crust.webp`)
  const texture=useMemo(()=>{const t=source.clone();t.wrapS=t.wrapT=RepeatWrapping;t.repeat.set(2,1);t.colorSpace=SRGBColorSpace;t.needsUpdate=true;return t},[source])
  const geometry=useMemo(()=>{
   const g=new SphereGeometry(1,96,64),p=g.attributes.position

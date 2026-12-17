@@ -190,6 +190,13 @@ def create_app(*, provider=None, store=None, cors_origins: Optional[list] = None
     def reset(conversation_id: ConversationId):
         return DeleteResponse(conversation_id=conversation_id, deleted=conversations.delete(conversation_id))
 
+    # Single-service deployment: serve the built frontend from the same origin.
+    # Mounted last, so /menu, /health and /chat keep priority.
+    frontend_dist = os.getenv('FRONTEND_DIST', '').strip()
+    if frontend_dist and Path(frontend_dist).is_dir():
+        from fastapi.staticfiles import StaticFiles
+        app.mount('/', StaticFiles(directory=frontend_dist, html=True), name='frontend')
+
     return app
 
 

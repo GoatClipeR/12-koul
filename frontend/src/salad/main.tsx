@@ -16,7 +16,7 @@ function App(){
  const [meal,setMeal]=useState(demoMeal)
  const review=import.meta.env.DEV && new URLSearchParams(location.search).has('review')
  return <main>
-   <header><a href="./" aria-label="12-KOUL, accueil"><img src={`${import.meta.env.BASE_URL}brand/logo_12kool.png`} alt="12-KOUL — Fast Food & Drinks"/></a><span>LE SALAD BAR</span><span className="edition">ÉTUDE N° 01</span></header>
+   <header><a href="./" aria-label="12-KOUL, accueil"><img src={`${import.meta.env.BASE_URL}brand/logo_12kool.webp`} alt="12-KOUL — Fast Food & Drinks"/></a><span>LE SALAD BAR</span><span className="edition">ÉTUDE N° 01</span></header>
    <section className="intro"><p className="eyebrow">FRAÎCHEUR, EN GRAND.</p><h1>Une belle<br/><em>composition.</em></h1><p className="description">Du croquant, de la couleur, du caractère.<br/>La grande salade 12-KOUL prend forme.</p></section>
    <section className="scene" aria-label="Grande salade en 3D : faites glisser pour tourner le bol">
      <SceneBoundary><Suspense fallback={<p className="fallback">Mise en place de votre salade…</p>}><SaladScene key={key} meal={meal}/></Suspense></SceneBoundary>

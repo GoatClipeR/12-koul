@@ -47,7 +47,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(data['quote']['total'], 15)
         self.assertFalse(data['model_text_trusted'])
         self.assertFalse(data['limits']['external_order_submitted'])
-        prompt = Path('backend/app/prompts/prompt_v3.txt').read_text()
+        prompt = Path('backend/app/prompts/prompt_v3.txt').read_text(encoding='utf-8')
         self.assertTrue(self.provider.calls[0][0]['content'].startswith(prompt + '\n'))
 
     def test_validation_empty_message_ids_types_extra_fields_and_json(self):

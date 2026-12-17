@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/*.local.json
+.impeccable
+notebook
+docs
+tools

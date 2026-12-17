@@ -27,8 +27,12 @@ def run_turn(provider, menu, state, message, history=(), version='v3', *,
                 'Independent cart enabled. Each ADD_ITEM drink creates a separate complete drink draft and immediately adds it to the cart. The next drink starts a fresh draft: never replace another drink. SET_CATEGORY drink before drink additions. REMOVE_ITEM of a cart drink needs exact ACTION_POLICY authorization; duplicate drinks require the UI line removal button. Food drafts are added to the cart by the application button. Cart prices and confirmation are managed by the application; never claim external order submission.'}
             messages[0]['content'] = prefix + '\n' + json.dumps(context, ensure_ascii=False)
         if compact_context:
-            from .llm.production_context import compact_messages
+            import os
+            from .llm.production_context import compact_messages, lean_messages
             messages = compact_messages(messages)
+            # LLM_LEAN_CONTEXT=0 restores the full lossless context.
+            if os.getenv('LLM_LEAN_CONTEXT', '1').strip() != '0':
+                messages = lean_messages(messages)
         try:
             raw = provider.complete(messages)
         except ProviderError:

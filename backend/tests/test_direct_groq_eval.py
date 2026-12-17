@@ -97,7 +97,7 @@ class DirectGroqTests(unittest.TestCase):
         with patch.dict(os.environ,{'GROQ_API_KEY':DUMMY}),TemporaryDirectory() as temp:
             output=Path(temp)/'real-results.local.json'
             report=runner.run_evaluation(transport=transport,sleep=self.timer.sleep,clock=self.timer.clock,output=output)
-            self.assertEqual(json.loads(output.read_text()),report)
+            self.assertEqual(json.loads(output.read_text(encoding='utf-8')),report)
         self.assertEqual(len(calls),42)
         self.assertEqual(report['execution_summary']['successful_calls_with_model_response'],42)
         for row in report['rows'][:3]:

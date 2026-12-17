@@ -20,7 +20,7 @@ const cartSchema=z.object({lines:z.array(z.object({id:z.string(),meal_state:meal
 export const chatResponse = z.object({conversation_id:z.string(),revision:z.number().int().nonnegative(),prompt_version:z.literal('v3'),cart:cartSchema.nullable().optional().default(null),provider_mode:z.enum(['mock','real']),accepted:z.boolean(),assistant_message:z.string().nullable(),model_text_trusted:z.literal(false),actions:z.array(action).max(64),meal_state:meal,quote,display:z.object({message:z.string(),facts:z.object({quote,selected_items:z.array(item),recommended_items:z.array(item),allergen_scope:z.array(z.string()),allergen_note:z.string(),nutrition_available:z.boolean(),availability_tracked:z.boolean()})}),limits:z.object({fictional_menu:z.boolean(),nutrition_available:z.boolean(),availability_tracked:z.boolean(),allergen_scope:z.array(z.string()),allergen_note:z.string(),external_order_submitted:z.literal(false),payments_supported:z.literal(false)}),error:error.nullable()})
 export type ChatResult = z.infer<typeof chatResponse>
 export type ChatInput = {conversation_id:string;message:string;locale:'fr';cart_mode?:boolean;cart_command?:'add'|'remove'|'confirm';cart_category?:'salad'|'sandwich'|'plat'|'drink';cart_line_id?:string;expected_revision?:number;confirm_composition?:boolean;remove_item_id?:string}
-export class ApiFailure extends Error {constructor(message:string,public uncertain=false){super(message)}}
+export class ApiFailure extends Error {constructor(message:string,public uncertain=false,public code?:string){super(message)}}
 const base=(import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/,'')
 async function request(path:string,method:string,body?:ChatInput){
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),130000)
@@ -38,7 +38,7 @@ export const chatApi={
    return parsed.data
   }
   const failure=z.object({error}).safeParse(data)
-  if(!response.ok && failure.success)throw new ApiFailure(failure.data.error.message,response.status>=500)
+  if(!response.ok && failure.success)throw new ApiFailure(failure.data.error.message,response.status>=500,failure.data.error.code)
   throw new ApiFailure('Réponse du serveur invalide : composition conservée.',true)
  },
  async resetConversation(id:string){

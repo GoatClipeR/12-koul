@@ -1,0 +1,27 @@
+# Render Blueprint: one free web service (site + API) built from the Dockerfile.
+services:
+  - type: web
+    name: 12-koul
+    runtime: docker
+    plan: free
+    branch: deploy
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false   # Render asks for the value at creation; never committed.
+      - key: LLM_PROVIDER
+        value: groq
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_TIMEOUT_SECONDS
+        value: "20"
+      - key: LLM_OVERALL_TIMEOUT_SECONDS
+        value: "30"
+      - key: LLM_MAX_RETRIES
+        value: "1"
+      - key: LLM_RATE_LIMIT_MAX_WAIT_SECONDS
+        value: "90"
+      - key: APP_ENV
+        value: production
