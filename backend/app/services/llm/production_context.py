@@ -42,29 +42,6 @@ def compact_context(context):
 
 
 LEAN_NOTE = 'Exact id from MENU_CONTEXT.items (id column); the server rejects any other id.'
-FOCUS_KEEP = ('id', 'category', 'slot', 'name', 'price')
-FOCUS_NOTE = (' Rows outside the active category keep only id, category, slot, name and price: '
-              'their tags and allergens are omitted here, not empty. For allergen or tag questions '
-              'about them, say you can answer once that category is selected; never guess.')
-
-
-def focus_category(context):
-    """Once a category is active, shorten the rows of the other categories.
-
-    Every product stays listed (id, category, slot, name, price), so switching category or
-    adding a drink still works; only their tags/allergens/flags are left out, and the
-    encoding note tells the model they are omitted rather than empty.
-    """
-    active = (context.get('MEAL_STATE') or {}).get('active_category')
-    items = context['MENU_CONTEXT']['items']
-    if not active or not isinstance(items, dict):
-        return
-    columns = items['columns']
-    if list(columns[:len(FOCUS_KEEP)]) != list(FOCUS_KEEP):
-        return  # unexpected layout: keep the full rows rather than guess
-    index = columns.index('category')
-    items['rows'] = [row if row[index] == active else row[:len(FOCUS_KEEP)] for row in items['rows']]
-    items['encoding'] = items.get('encoding', '') + FOCUS_NOTE
 
 
 def lean_messages(messages):
@@ -92,12 +69,6 @@ def lean_messages(messages):
     item_id = context['ACTION_SCHEMA'].get('$defs', {}).get('item_id')
     if isinstance(item_id, dict) and 'enum' in item_id:
         context['ACTION_SCHEMA']['$defs']['item_id'] = {'type': 'string', 'description': LEAN_NOTE}
-    focus_category(context)
-    # Stable parts first (menu, schema), changing parts last (meal state, policy, cart), so the
-    # provider's prompt cache can reuse the longest identical prefix from one turn to the next.
-    order = ['MENU_CONTEXT', 'ACTION_SCHEMA']
-    context = {**{k: context[k] for k in order if k in context},
-               **{k: v for k, v in context.items() if k not in order}}
     result[0]['content'] = prefix + '\n' + json.dumps(context, ensure_ascii=False, separators=(',', ':'))
     return result
 

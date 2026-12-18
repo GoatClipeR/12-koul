@@ -98,26 +98,5 @@ class LeanContextTests(unittest.TestCase):
                          {k: v for k, v in full['MENU_CONTEXT'].items() if k != 'items'})
 
 
-class FocusTests(unittest.TestCase):
-    def test_other_categories_are_shortened_but_every_product_stays_listed(self):
-        menu, state = MenuService(), create_meal()
-        state['active_category'] = 'plat'
-        state['categories']['plat'] = {'type': 'plat', 'size': None,
-                                       'slots': {s: [] for s in menu.category('plat')['slot_order']}}
-        lean = lean_messages(compact_messages(build_messages(
-            'v3', menu, state, 'Ajoute un steak', policy=policy_context(state, None, 'composition'))))
-        context = json.loads(lean[0]['content'].rsplit('\n', 1)[1])
-        items = context['MENU_CONTEXT']['items']
-        rows = items['rows']
-        self.assertEqual({r[0] for r in rows}, {i['id'] for i in menu.items()})
-        for row in rows:
-            if row[1] == 'plat':
-                self.assertGreater(len(row), 5)
-            else:
-                self.assertEqual(len(row), 5)
-        self.assertIn('never guess', items['encoding'])
-        self.assertEqual(list(context)[:2], ['MENU_CONTEXT', 'ACTION_SCHEMA'])
-
-
 if __name__ == '__main__':
     unittest.main()
