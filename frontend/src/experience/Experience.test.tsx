@@ -1,14 +1,12 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { fireEvent, render } from '@testing-library/react'
-import { Atmosphere, atmosphereTiming, atmosphereVideos } from './Atmosphere'
+import { Atmosphere, atmosphereVideos } from './Atmosphere'
 import { mealFeedback } from './mealFeedback'
 import { springStep } from '../salad/motion'
 import { chatResponse } from '../api/chatApi'
 import fixtures from '../test-fixtures.json'
 
-// Dans les tests, la video demarre tout de suite (pas d'attente reseau).
-beforeEach(()=>{atmosphereTiming.delay=0})
-afterEach(()=>{atmosphereTiming.delay=2500;delete atmosphereVideos.salad;delete atmosphereVideos.sandwich;vi.restoreAllMocks();vi.unstubAllGlobals()})
+afterEach(()=>{delete atmosphereVideos.salad;delete atmosphereVideos.sandwich;vi.restoreAllMocks();vi.unstubAllGlobals()})
 
 it('plays the supplied kitchen directly and preserves its video node across categories',()=>{
  const {container,rerender}=render(<Atmosphere category="salad"/>)

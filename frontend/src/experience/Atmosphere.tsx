@@ -7,8 +7,6 @@ import { useReducedMotion } from './useReducedMotion'
 // e.g. salad: '12koul-salad-atmosphere.mp4'
 export const atmosphereVideos: Partial<Record<Category, string>> = {}
 export const kitchenVideo = '12koul-kitchen.mp4'
-// Attente (ms) apres le chargement de la page avant de lancer la video de fond.
-export const atmosphereTiming = { delay: 2500 }
 
 function AtmosphereClip({ source, active, paused }: { source: string; active: boolean; paused: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
@@ -35,17 +33,6 @@ export function Atmosphere({ category }: { category: Category }) {
   const [hidden, setHidden] = useState(document.hidden)
   const source = atmosphereVideos[category] ?? kitchenVideo
   const [visited, setVisited] = useState<string[]>([source])
-  // La video de fond attend que la page et la 3D soient chargees :
-  // elle ne vole plus la connexion au premier affichage.
-  const [started, setStarted] = useState(() => atmosphereTiming.delay === 0)
-  useEffect(() => {
-    if (started) return
-    let timer = 0
-    const start = () => { timer = window.setTimeout(() => setStarted(true), atmosphereTiming.delay) }
-    if (document.readyState === 'complete') start()
-    else window.addEventListener('load', start, { once: true })
-    return () => { window.removeEventListener('load', start); window.clearTimeout(timer) }
-  }, [started])
   useEffect(() => setVisited(previous => previous.includes(source) ? previous : [...previous, source]), [source])
   useEffect(() => {
     const update = () => setHidden(document.hidden)
@@ -54,7 +41,7 @@ export function Atmosphere({ category }: { category: Category }) {
   }, [])
   return <div className="atmosphere" data-category={category} aria-hidden="true">
     <div className="atmosphere-tones" />
-    {started && visited.map(file => <AtmosphereClip key={file} source={file} active={file === source} paused={reduced || hidden} />)}
+    {visited.map(file => <AtmosphereClip key={file} source={file} active={file === source} paused={reduced || hidden} />)}
     <div className="atmosphere-veil" />
     <div className="atmosphere-light atmosphere-light-one" />
     <div className="atmosphere-light atmosphere-light-two" />
