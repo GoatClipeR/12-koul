@@ -8,7 +8,7 @@ import { SceneMotion, ArrivalLight } from '../3d/SceneMotion'
 import { useReducedMotion } from '../experience/useReducedMotion'
 import { approach } from './motion'
 import { Bowl, Ingredient } from './Ingredients'
-import { projectMeal, type IngredientKind, type MealState } from './mealScene'
+import { isLeafBase, projectMeal, type IngredientKind, type MealState } from './mealScene'
 
 
 function Composition({meal,reduced}: {meal:MealState;reduced:boolean}) {
@@ -20,7 +20,7 @@ function Composition({meal,reduced}: {meal:MealState;reduced:boolean}) {
     ref.current.visible=scale.current>0
     ref.current.scale.setScalar(scale.current)
   })
-  return <group ref={ref} rotation={[0,.12,0]}><Bowl/>{visited.map(kind=><Ingredient key={kind} kind={kind} active={view.ingredients.includes(kind)} reduced={reduced} hasLeaves={view.ingredients.includes('lettuce')}/>)}</group>
+  return <group ref={ref} rotation={[0,.12,0]}><Bowl/>{visited.map(kind=><Ingredient key={kind} kind={kind} active={view.ingredients.includes(kind)} reduced={reduced} hasLeaves={view.ingredients.some(isLeafBase)}/>)}</group>
 }
 function ProductCamera({view}:{view:number}){
   const {camera,size}=useThree()
