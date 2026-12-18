@@ -194,8 +194,37 @@ def create_app(*, provider=None, store=None, cors_origins: Optional[list] = None
     # Mounted last, so /menu, /health and /chat keep priority.
     frontend_dist = os.getenv('FRONTEND_DIST', '').strip()
     if frontend_dist and Path(frontend_dist).is_dir():
+        from fastapi.middleware.gzip import GZipMiddleware
         from fastapi.staticfiles import StaticFiles
-        app.mount('/', StaticFiles(directory=frontend_dist, html=True), name='frontend')
+
+        class CachedStaticFiles(StaticFiles):
+            # Le navigateur garde les fichiers : la 2e visite s'affiche tout de suite.
+            def file_response(self, full_path, stat_result, scope, status_code=200):
+                response = super().file_response(full_path, stat_result, scope, status_code)
+                path = scope.get('path', '')
+                if path.startswith('/assets/'):
+                    # Nom avec empreinte (main-Abc123.js) : il ne change jamais.
+                    response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+                elif path.endswith('.html') or path == '/' or '.' not in path.rsplit('/', 1)[-1]:
+                    # La page d'accueil est toujours reverifiee pour voir les mises a jour.
+                    response.headers['Cache-Control'] = 'no-cache'
+                else:
+                    # Images, video, modeles 3D : gardes 1 jour.
+                    response.headers['Cache-Control'] = 'public, max-age=86400'
+                return response
+
+        class TextGZip(GZipMiddleware):
+            # Compresse le texte (JS, CSS, JSON) : moins de donnees a telecharger.
+            # Video, images et modeles 3D sont deja compresses : on les laisse tels quels.
+            async def __call__(self, scope, receive, send):
+                path = scope.get('path', '') if scope.get('type') == 'http' else ''
+                if path.endswith(('.mp4', '.webp', '.png', '.jpg', '.glb', '.woff2', '.wasm', '.ktx2')):
+                    await self.app(scope, receive, send)
+                    return
+                await super().__call__(scope, receive, send)
+
+        app.add_middleware(TextGZip, minimum_size=1024)
+        app.mount('/', CachedStaticFiles(directory=frontend_dist, html=True), name='frontend')
 
     return app
 
